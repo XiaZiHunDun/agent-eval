@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs"
 import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { tmpdir } from "node:os"
@@ -72,12 +73,20 @@ test("config: 记录评测固定温度", async () => {
 })
 
 test("config: runtimeGitCwd 区分 WFXM 与 dsh-wfxm", () => {
-  assert.equal(runtimeGitCwd("wfxm", { WFXM_ROOT: "/tmp/w" }), "/tmp/w/butler-v5")
-  assert.equal(
-    runtimeGitCwd("wfxm-butler", { WFXM_ROOT: "/tmp/w" }),
-    "/tmp/w/butler-v5",
-  )
+  // 现布局：WFXM 仓库本身就是被测代码根。
+  assert.equal(runtimeGitCwd("wfxm", { WFXM_ROOT: "/tmp/w" }), "/tmp/w")
+  assert.equal(runtimeGitCwd("wfxm-butler", { WFXM_ROOT: "/tmp/w" }), "/tmp/w")
   assert.equal(runtimeGitCwd("dsh-wfxm", { DSH_WFXM_ROOT: "/tmp/d" }), "/tmp/d")
+})
+
+test("config: 兼容老布局 <WFXM_ROOT>/butler-v5", () => {
+  const root = mkdtempSync(join(tmpdir(), "eval-wfxm-layout-"))
+  try {
+    mkdirSync(join(root, "butler-v5"))
+    assert.equal(runtimeGitCwd("wfxm", { WFXM_ROOT: root }), join(root, "butler-v5"))
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })
 
 test("config: dsh-wfxm 记录自己的 git 版本", async () => {

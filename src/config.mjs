@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process"
+import { existsSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 
@@ -13,7 +14,7 @@ const DEFAULT_ROOTS = {
 
 /**
  * 每个 runtime 的代码仓库根：summary 用它记录被测版本。
- * - WFXM 两条线在 `<WFXM_ROOT>/butler-v5`；
+ * - WFXM 现在就是仓库根；老布局 `<WFXM_ROOT>/butler-v5` 仍兼容；
  * - dsh-wfxm 就是仓库根。
  */
 export function runtimeGitCwd(runtime, env = process.env) {
@@ -21,7 +22,8 @@ export function runtimeGitCwd(runtime, env = process.env) {
     return env.DSH_WFXM_ROOT ?? DEFAULT_ROOTS["dsh-wfxm"]
   }
   const root = env.WFXM_ROOT ?? DEFAULT_ROOTS.wfxm
-  return join(root, "butler-v5")
+  const nested = join(root, "butler-v5")
+  return existsSync(nested) ? nested : root
 }
 
 /** 从 trace 事件里取实际调用过的模型名（去重、排序）。 */
