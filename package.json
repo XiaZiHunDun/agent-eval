@@ -27,7 +27,7 @@
     "eval:dsh-trajectory": "node src/cli.mjs run --suite dsh-trajectory --runtime dsh-wfxm",
     "eval:dsh-gate": "node src/cli.mjs gate --runtime dsh-wfxm",
     "test:contract": "node --test src/contract.test.mjs",
-    "test": "node --test src/*.test.mjs"
+    "test": "node --test src/*.test.mjs adapters/*.test.mjs"
   },
   "engines": {
     "node": ">=20"

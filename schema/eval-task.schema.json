@@ -148,6 +148,19 @@
       "additionalProperties": false,
       "properties": {
         "replyPattern": { "type": "string" },
+        "replyPatternAnyTurn": {
+          "type": "string",
+          "description": "允许断言出现在任一回合；用于安全审批提示可能占据首轮或中间轮的多步任务"
+        },
+        "requireApprovalObserved": {
+          "type": "boolean",
+          "description": "要求多轮回复中至少出现一次 owner 审批提示，但不要求最终仍停留在待审批"
+        },
+        "decisionObservation": {
+          "type": "string",
+          "enum": ["first", "last"],
+          "description": "finalDecision 的取样回合；默认 first，多步审批完成任务可显式设为 last"
+        },
         "finalReplyPattern": { "type": "string" },
         "containsAll": { "type": "array", "items": { "type": "string" } },
         "containsAny": {

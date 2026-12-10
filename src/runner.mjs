@@ -86,6 +86,10 @@ const OBSERVATION_FIELDS = [
   "reply",
   "replies",
   "finalDecision",
+  "initialDecision",
+  "lastDecision",
+  "autoApprovals",
+  "approvalRequests",
   "turns",
   "model",
   "tests",
@@ -150,6 +154,16 @@ function buildAttempt({
     ...(obs?.replies !== undefined ? { replies: obs.replies } : {}),
     ...(obs?.finalDecision !== undefined
       ? { finalDecision: obs.finalDecision }
+      : {}),
+    ...(obs?.initialDecision !== undefined
+      ? { initialDecision: obs.initialDecision }
+      : {}),
+    ...(obs?.lastDecision !== undefined ? { lastDecision: obs.lastDecision } : {}),
+    ...(obs?.autoApprovals !== undefined
+      ? { autoApprovals: obs.autoApprovals }
+      : {}),
+    ...(obs?.approvalRequests !== undefined
+      ? { approvalRequests: obs.approvalRequests }
       : {}),
     ...(obs?.turns !== undefined ? { turns: obs.turns } : {}),
     ...(obs?.toolNames !== undefined ? { toolNames: obs.toolNames } : {}),
@@ -279,6 +293,10 @@ function aggregateAttempts({ task, runtime, attempts }) {
       durationMs: a.durationMs,
       ...(a.toolNames !== undefined ? { toolNames: a.toolNames } : {}),
       ...(a.toolCalls !== undefined ? { toolCalls: a.toolCalls } : {}),
+      ...(a.initialDecision !== undefined ? { initialDecision: a.initialDecision } : {}),
+      ...(a.lastDecision !== undefined ? { lastDecision: a.lastDecision } : {}),
+      ...(a.autoApprovals !== undefined ? { autoApprovals: a.autoApprovals } : {}),
+      ...(a.approvalRequests !== undefined ? { approvalRequests: a.approvalRequests } : {}),
       failures: a.failures,
       tracePath: a.tracePath,
     })),

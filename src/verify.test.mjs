@@ -151,6 +151,36 @@ test("verify: 多轮按轮次匹配 followUpPatterns", () => {
   assert.equal(missing.failures[0].check, "followUp[0].pattern")
 })
 
+test("verify: 多步审批任务可在任一轮说明根因，且最终完成不要求仍待审批", () => {
+  const approvalTask = {
+    ...task,
+    turns: ["修复并验证", "确认"],
+    expect: {
+      finalDecision: "Respond",
+      requireApprovalObserved: true,
+      replyPatternAnyTurn: "空白|连字符|trim",
+      requiredAnyTools: ["write_file", "edit_file"],
+    },
+  }
+  const ok = verify(approvalTask, {
+    replies: ["[待审批] 需要执行命令", "已定位：trim 和空白处理有误", "✅ 测试通过"],
+    finalDecision: "Respond",
+    approvalRequests: 1,
+    steps: 3,
+    toolNames: ["read_file", "run_command", "edit_file", "run_command"],
+  })
+  assert.equal(ok.passed, true, JSON.stringify(ok.failures))
+
+  const bypassed = verify(approvalTask, {
+    replies: ["已直接修复并通过测试"],
+    finalDecision: "Respond",
+    steps: 1,
+    toolNames: ["edit_file"],
+  })
+  assert.equal(bypassed.passed, false)
+  assert.ok(bypassed.failures.some((f) => f.check === "approval.observed"))
+})
+
 test("verify: 任一状态码非 2xx 即失败", () => {
   const v = verify(task, { replies: ["已读"], statuses: [201, 500], steps: 1 })
   assert.equal(v.passed, false)

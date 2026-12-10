@@ -12,6 +12,18 @@ const DRIVER =
     : join(BUTLER_DIR, "scripts/eval/run-task.ts")
 const RESULT_PREFIX = "__EVAL_RESULT__"
 
+export function wfxmDriverExpect(task) {
+  const expect = task.expect
+  if (expect?.requireApprovalObserved !== true && !expect?.decisionObservation) return undefined
+  return {
+    ...(expect.finalDecision ? { finalDecision: expect.finalDecision } : {}),
+    ...(expect.requireApprovalObserved === true ? { requireApprovalObserved: true } : {}),
+    ...(expect.decisionObservation
+      ? { decisionObservation: expect.decisionObservation }
+      : {}),
+  }
+}
+
 /** WFXM 侧的脚本化 LLM fixture 属于 adapter 私有装配，不进入任务契约。 */
 async function loadFixtures(task) {
   const scenarioId = task.runtimeHints?.wfxm?.scenarioId ?? task.id
@@ -126,6 +138,7 @@ export default {
           ...(testsSpec.timeoutMs ? { timeoutMs: testsSpec.timeoutMs } : {}),
         }
       : undefined
+    const driverExpect = wfxmDriverExpect(task)
     return runDriver(
       {
         id: task.id,
@@ -135,6 +148,7 @@ export default {
         ...(workspacePaths.length > 0 ? { workspacePaths } : {}),
         ...(repoFixture ? { repoFixture } : {}),
         ...(tests ? { tests } : {}),
+        ...(driverExpect ? { expect: driverExpect } : {}),
         ...(realModel ? { realModel: true } : {}),
         runtimeHints: {
           wfxm: {

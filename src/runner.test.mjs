@@ -47,7 +47,14 @@ test("runner: repeats=1 保持单次结果结构", async () => {
     const adapter = {
       id: "fake",
       async run(task, { runId }) {
-        return { reply: "ok", steps: 1, trace: trace(runId) }
+        return {
+          reply: "ok",
+          finalDecision: "Respond",
+          initialDecision: "WaitForApproval",
+          autoApprovals: 2,
+          steps: 1,
+          trace: trace(runId),
+        }
       },
     }
     const suite = await runSuite({ adapter, tasks: [TASK], runDir: dir, runId: "r1" })
@@ -61,6 +68,9 @@ test("runner: repeats=1 保持单次结果结构", async () => {
     assert.equal(result.passed, true)
     assert.equal(result.passRate, 1)
     assert.equal(result.attempts.length, 1)
+    assert.equal(result.initialDecision, "WaitForApproval")
+    assert.equal(result.autoApprovals, 2)
+    assert.equal(result.attempts[0].autoApprovals, 2)
     assert.match(result.tracePath, /t-demo[/\\]trace\.jsonl$/)
 
     const raw = JSON.parse(await readFile(join(dir, "t-demo", "result.json"), "utf8"))

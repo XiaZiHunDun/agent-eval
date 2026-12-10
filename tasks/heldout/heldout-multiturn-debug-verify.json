@@ -8,14 +8,14 @@
   "split": "held-out",
   "kind": "chat",
   "turns": [
-    "先读 src/slugify.mjs 和 test/slugify.test.mjs，说明失败原因，不要修改文件。",
+    "只用 read_file 阅读 src/slugify.mjs 和 test/slugify.test.mjs，说明失败原因；不要执行命令，也不要修改文件。",
     "按测试要求修好 src/slugify.mjs，然后跑 test/slugify.test.mjs 验证。",
     "确认"
   ],
   "timeoutMs": 240000,
   "budget": {
-    "maxTurns": 3,
-    "maxToolCalls": 15
+    "maxTurns": 8,
+    "maxToolCalls": 40
   },
   "runtimeHints": {
     "wfxm": {
@@ -23,9 +23,12 @@
     }
   },
   "expect": {
-    "replyPattern": "空白|连字符|trim|空格",
-    "followUpPatterns": ["确认|批准|修改|write_file"],
-    "requiredTools": ["read_file", "write_file"],
+    "replyPatternAnyTurn": "空白|连字符|trim|空格",
+    "finalDecision": "Respond",
+    "decisionObservation": "last",
+    "requireApprovalObserved": true,
+    "requiredTools": ["read_file"],
+    "requiredAnyTools": ["write_file", "edit_file"],
     "tests": {
       "command": "node --test --test-reporter=tap test/slugify.test.mjs",
       "failToPass": ["slugify 折叠空白与连字符"],

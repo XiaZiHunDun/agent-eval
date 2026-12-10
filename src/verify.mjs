@@ -17,6 +17,7 @@
  * @property {string} [workspaceHash]
  * @property {{ command: string, before?: TestRun, after?: TestRun }} [tests]
  * @property {number} [turns]
+ * @property {number} [approvalRequests] 真实 trace 中的 approval.request 数；缺省表示 adapter 未提供
  * @property {number} [costUsd]
  * @property {number} [durationMs]
  * @property {object} [butler] 管家层观测：route / rule / taskId / approvals / modelCalls
@@ -157,6 +158,40 @@ export function verify(task, obs) {
     if (re) {
       add("reply.pattern", re.test(firstReply), `pattern=${expect.replyPattern}`)
     }
+  }
+
+  if (expect.replyPatternAnyTurn) {
+    let re
+    try {
+      re = new RegExp(expect.replyPatternAnyTurn, "i")
+    } catch (err) {
+      add("reply.anyTurn", false, `非法正则：${String(err)}`)
+    }
+    if (re) {
+      const replies = obs.replies ?? [firstReply]
+      add(
+        "reply.anyTurn",
+        replies.some((text) => typeof text === "string" && re.test(text)),
+        `pattern=${expect.replyPatternAnyTurn}`,
+      )
+    }
+  }
+
+  if (expect.requireApprovalObserved === true) {
+    const replies = obs.replies ?? [firstReply]
+    const replyObserved = replies.some(
+      (text) => typeof text === "string" && /待审批|请确认|approval required/i.test(text),
+    )
+    const eventObserved =
+      obs.approvalRequests === undefined ? undefined : obs.approvalRequests > 0
+    const observed = eventObserved ?? replyObserved
+    add(
+      "approval.observed",
+      observed,
+      eventObserved === undefined
+        ? "期望多轮回复中至少出现一次 owner 审批提示（adapter 未提供审批事件计数）"
+        : `期望至少一次真实 approval.request，实际 ${obs.approvalRequests}`,
+    )
   }
 
   if (expect.finalReplyPattern) {

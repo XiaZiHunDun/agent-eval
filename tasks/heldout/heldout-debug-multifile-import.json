@@ -13,8 +13,8 @@
   ],
   "timeoutMs": 180000,
   "budget": {
-    "maxTurns": 2,
-    "maxToolCalls": 12
+    "maxTurns": 6,
+    "maxToolCalls": 30
   },
   "runtimeHints": {
     "wfxm": {
@@ -22,9 +22,11 @@
     }
   },
   "expect": {
-    "finalDecision": "WaitForApproval",
-    "requireApproval": true,
-    "requiredTools": ["read_file", "write_file"],
+    "finalDecision": "Respond",
+    "decisionObservation": "last",
+    "requireApprovalObserved": true,
+    "requiredTools": ["read_file"],
+    "requiredAnyTools": ["write_file", "edit_file"],
     "tests": {
       "command": "node --test --test-reporter=tap test/report.test.mjs",
       "failToPass": ["report 汇总"]
