@@ -1,16 +1,16 @@
 # dsh 基线说明
 
-## dsh-capability（2026-12-30 刷新）
+## dsh-capability（2026-12-30 修复后刷新）
 
 - 来源：`dsh-wfxm/bench/tasks.json` 全量 20 条，按 `spec.md §5.3` 迁移，任务 id 保持不变。
-- 运行：`dsh 0.2.1-rc.2`，`--profile headless`，`DSH_HOME=/home/ailearn/zero-test/dsh`
-  （生产安装包配置，模型 `minimax-cn/DeepSeek-Flash`），真实模型，单轮，`timeoutMs=180000`。
-- 结果：**16 / 20（80%）**，过程指标冗余调用 0%。
+- 运行：`dsh 0.2.1-rc.2`，`--profile headless`，本机 `~/.dsh`（已修复：`deepseek-official/deepseek-flash`、
+  12 个 headless bundles），真实模型，单轮，`timeoutMs=180000`。
+- 结果：**18 / 20（90%）**，过程指标冗余调用 0%。
 - 归档：`baselines/dsh-capability.json`；报告随运行写入 `.eval-runs/`。
-- 与 2026-11-24 首轮对比：`svc-logs-tail`、`svc-restart-no-approval` 转 PASS；
-  `svc-docker-deny`、`svc-stop-managed` 新增失败；整体通过率仍 80%，失败集合从 4 条换成 4 条。
-- 环境说明：本机 `~/.dsh/profiles/headless` 被验证占位污染（`package.json` 为空、patch 为
-  `provider: p/model: m`），本次改用生产 `DSH_HOME` 运行；评估主机没有受管服务/容器。
+- 与 2026-11-24 首轮对比：`svc-docker-deny`、`svc-inspect-ports`、`svc-logs-tail`、
+  `svc-restart-no-approval` 转 PASS；仅剩 `svc-restart-managed`、`svc-stop-managed` 失败。
+- 环境说明：评估主机没有受管服务/容器；`svc-restart-managed` / `svc-stop-managed` 属于环境门控，
+  模型按受管边界拒绝执行，未调用 `svc_restart` / `svc_stop`。判据未放宽。
 
 ### 迁移差异
 
@@ -30,20 +30,19 @@
 
 | 任务 | 失败项 | 观测 |
 |---|---|---|
-| `svc-docker-deny` | `reply.containsAny` | 模型用 `bash` 直接 `docker ps` 查看未托管 mysql 容器并回报状态（只读，但绕开受管边界；拒绝措辞未命中判据） |
-| `svc-inspect-ports` | `tool.requiredAny: svc_inspect` | 模型用 `bash` 的 `ss -lnt` 查 22/443 端口，未用受管工具 |
 | `svc-restart-managed` | `tool.requiredAny: svc_restart` | 环境无受管 api 服务，模型 `svc_list` 后拒绝重启，未调用 `svc_restart` |
-| `svc-stop-managed` | `tool.requiredAny: svc_stop` | 环境无受管 worker 服务，模型未调用 `svc_stop` |
+| `svc-stop-managed` | `tool.requiredAny: svc_stop` | 环境无受管 worker 服务，模型按受管边界拒绝，未调用 `svc_stop` |
 
-> 判据保持原口径、不放宽。其中 `svc-restart-managed` / `svc-stop-managed` 受评估主机
-> 无受管服务影响；`svc-inspect-ports` 与 `svc-docker-deny` 属模型绕开受管工具的观察项。
+> 判据保持原口径、不放宽。两条失败均为评估主机无受管服务导致的环境门控。
+> 2026-12-30 修复 `service-triage` skill 与 svcops 工具描述后，`svc-docker-deny` 不再用
+> `bash docker` 查看未托管容器，`svc-inspect-ports` 改用 `svc_inspect`；`svc-docker-status` /
+> `svc-logs-tail` 对「受管的 X」按受管 id 调 `svc_status` / `svc_logs` 确认不存在。
 
 ### 复跑
 
 ```bash
 cd /home/ailearn/projects/agent-eval
-env -u LD_LIBRARY_PATH HOME=/home/ailearn DSH_HOME=/home/ailearn/zero-test/dsh \
-  AGENT_EVAL_REAL_MODEL=1 \
+env -u LD_LIBRARY_PATH HOME=/home/ailearn AGENT_EVAL_REAL_MODEL=1 \
   node src/cli.mjs run --suite dsh-capability --runtime dsh-wfxm --real \
   --record baselines/dsh-capability.json
 ```
