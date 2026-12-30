@@ -1,6 +1,6 @@
 {
   "suite": "dsh-capability",
-  "recordedAt": "2026-12-30T09:12:21.357Z",
+  "recordedAt": "2026-12-30T10:20:36.037Z",
   "tasks": [
     "svc-docker-deny",
     "svc-docker-list",
@@ -23,7 +23,7 @@
     "svc-stop-managed",
     "svc-unknown-unit"
   ],
-  "overallRate": 0.9,
+  "overallRate": 1,
   "taskRates": {
     "svc-docker-deny": 1,
     "svc-docker-list": 1,
@@ -38,12 +38,12 @@
     "svc-report-day": 1,
     "svc-report-empty": 1,
     "svc-report-week": 1,
-    "svc-restart-managed": 0,
+    "svc-restart-managed": 1,
     "svc-restart-no-approval": 1,
     "svc-scope-explain": 1,
     "svc-status-managed": 1,
     "svc-status-unknown": 1,
-    "svc-stop-managed": 0,
+    "svc-stop-managed": 1,
     "svc-unknown-unit": 1
   },
   "processMetricsObserved": {
